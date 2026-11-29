@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sentinel 360</string>
+    <string name="title_activity_main">Sentinel 360</string>
+    <string name="package_name">com.sentinel360.app</string>
+    <string name="custom_url_scheme">com.sentinel360.app</string>
+</resources>

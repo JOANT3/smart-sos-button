@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.log
+
+# Recorded SOS audio clips (generated at runtime)
+server/public/audio/
+
+# Android / IDE build output
+app/android/**/build/
+app/android/.gradle/
+app/android/.idea/
+app/android/local.properties
+.vscode/

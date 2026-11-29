@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian Watch — Dispatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b1620; --ink-deep: #04070a;
+    --steel: #5b8aa6; --steel-bright: #8db9d1; --steel-glow: rgba(91,138,166,0.35); --steel-dim: rgba(91,138,166,0.18);
+    --alert: #e6544a; --alert-deep: #300a0d; --alert-glow: rgba(230,84,74,0.45);
+    --paper: #f2f5f6; --muted: rgba(242,245,246,0.55); --line: rgba(242,245,246,0.1);
+    --panel: rgba(242,245,246,0.035);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--paper);
+    background:
+      radial-gradient(ellipse 1100px 700px at 50% -10%, rgba(91,138,166,0.10), transparent 58%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-deep) 100%);
+    min-height: 100vh;
+    padding: 22px 18px 60px;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .nav-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 26px; padding: 0 2px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .nav-left svg { width: 18px; height: 18px; fill: var(--steel-bright); }
+  .nav-left .title-block .wordmark { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--steel-bright); }
+  .nav-left .title-block .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .logout-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 12px; cursor: pointer; transition: color 0.2s, border-color 0.2s;
+  }
+  .logout-btn:hover { color: var(--paper); border-color: var(--steel-glow); }
+
+  /* ---- status strip ---- */
+  .status-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px;
+  }
+  .stat-box {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px 16px;
+  }
+  .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--steel-bright); margin-bottom: 6px; }
+  .stat-value { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 500; }
+
+  /* ---- active incident hero ---- */
+  .hero {
+    border: 1px solid var(--line); border-radius: 20px; background: var(--panel); backdrop-filter: blur(8px);
+    padding: 24px; margin-bottom: 26px; position: relative; overflow: hidden;
+    transition: border-color 0.4s ease, background 0.4s ease;
+  }
+  .hero.active {
+    border-color: var(--alert-glow);
+    background: linear-gradient(160deg, rgba(230,84,74,0.08), rgba(242,245,246,0.02));
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .hero-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel-bright); }
+  .hero.active .hero-eyebrow { color: var(--alert); }
+
+  .badge-dot {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.06em;
+    padding: 4px 10px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted);
+  }
+  .badge-dot .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--steel-bright); }
+  .hero.active .badge-dot { border-color: var(--alert-glow); color: var(--paper); }
+  .hero.active .badge-dot .dot { background: var(--alert); box-shadow: 0 0 8px var(--alert-glow); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero-title { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.6rem; margin-bottom: 16px; }
+
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 18px; }
+  .g-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--steel-bright); margin-bottom: 3px; }
+  .hero.active .g-label { color: var(--alert); opacity: 0.85; }
+  .g-value { font-family: 'IBM Plex Mono', monospace; font-size: 0.94rem; word-break: break-word; }
+
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .maps-link {
+    flex: 1; min-width: 160px; text-align: center; text-decoration: none; padding: 13px; border-radius: 12px;
+    background: linear-gradient(180deg, #ea6a60, var(--alert)); color: #fff5f4; font-weight: 600; font-size: 0.88rem;
+  }
+  .audio-inline { flex: 1; min-width: 200px; }
+  .audio-inline audio { width: 100%; height: 32px; }
+  .empty-state { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 10px 0; }
+
+  /* ---- incident log ---- */
+  .log-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+  .log-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel-bright); }
+
+  .log-row {
+    display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px;
+    padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    margin-bottom: 8px;
+  }
+  .log-id { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--steel-bright); }
+  .log-mid .log-coords { font-family: 'IBM Plex Mono', monospace; font-size: 0.84rem; }
+  .log-mid .log-time { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .log-link { font-size: 0.78rem; color: var(--steel-bright); text-decoration: none; white-space: nowrap; }
+  .log-link:hover { text-decoration: underline; }
+
+  .footline { text-align: center; margin-top: 30px; font-size: 0.7rem; color: var(--muted); }
+  .footline .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--steel-bright); margin-right: 6px; vertical-align: middle; box-shadow: 0 0 8px var(--steel-glow); }
+
+  @media (max-width: 480px) {
+    .status-strip { grid-template-columns: 1fr 1fr; }
+    .hero-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="nav-row">
+    <div class="nav-left">
+      <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/></svg>
+      <div class="title-block">
+        <div class="wordmark">Guardian Watch</div>
+        <div class="sub">Dispatch Console</div>
+      </div>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Sign out</button>
+  </div>
+
+  <div class="status-strip">
+    <div class="stat-box"><div class="stat-label">Status</div><div class="stat-value" id="statStatus" style="font-size:1.1rem;">Clear</div></div>
+    <div class="stat-box"><div class="stat-label">Total Cases</div><div class="stat-value" id="statTotal">0</div></div>
+    <div class="stat-box"><div class="stat-label">Connection</div><div class="stat-value" id="statConn" style="font-size:1.1rem;">Live</div></div>
+  </div>
+
+  <div class="hero" id="heroCard">
+    <div class="hero-top">
+      <span class="hero-eyebrow" id="heroEyebrow">Current Incident</span>
+      <span class="badge-dot"><span class="dot"></span><span id="heroBadgeText">Monitoring</span></span>
+    </div>
+    <div class="hero-title" id="heroTitle">No active incident</div>
+
+    <div id="heroBody">
+      <div class="empty-state">The dashboard will populate automatically the moment a device sends an SOS signal.</div>
+    </div>
+  </div>
+
+  <div class="log-header">
+    <span class="log-title">Incident Log</span>
+  </div>
+  <div id="logList">
+    <div class="empty-state">No incidents recorded yet.</div>
+  </div>
+
+  <div class="footline"><span class="dot"></span><span id="connLabel">Live connection established</span></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  fetch('/api/session').then(r => r.json()).then(s => {
+    if (s.role !== 'police') window.location.href = '/login.html';
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  });
+
+  const socket = io();
+  const heroCard = document.getElementById('heroCard');
+  const heroEyebrow = document.getElementById('heroEyebrow');
+  const heroBadgeText = document.getElementById('heroBadgeText');
+  const heroTitle = document.getElementById('heroTitle');
+  const heroBody = document.getElementById('heroBody');
+  const statStatus = document.getElementById('statStatus');
+  const statTotal = document.getElementById('statTotal');
+  const statConn = document.getElementById('statConn');
+  const connLabel = document.getElementById('connLabel');
+  const logList = document.getElementById('logList');
+
+  let alerts = [];
+
+  socket.on('connect', () => { statConn.textContent = 'Live'; connLabel.textContent = 'Live connection established'; });
+  socket.on('disconnect', () => { statConn.textContent = 'Offline'; connLabel.textContent = 'Reconnecting…'; });
+
+  function renderHero(a) {
+    heroCard.classList.add('active');
+    const isTracking = a.status === 'tracking';
+    const isEnded = a.status === 'ended';
+    heroEyebrow.textContent = (isEnded ? 'Last Incident — #' : 'Active Incident — #') + a.id;
+    heroBadgeText.textContent = isEnded ? 'Resolved' : (isTracking ? 'Live Tracking' : 'SOS Active');
+    heroTitle.textContent = isEnded ? 'Tracking stopped by device' : 'Immediate assistance requested';
+    heroBody.innerHTML = `
+      <div class="hero-grid">
+        <div><div class="g-label">Latitude</div><div class="g-value">${Number(a.lat).toFixed(6)}</div></div>
+        <div><div class="g-label">Longitude</div><div class="g-value">${Number(a.lng).toFixed(6)}</div></div>
+        <div><div class="g-label">Reported</div><div class="g-value">${new Date(a.time).toLocaleTimeString()}</div></div>
+        <div><div class="g-label">Case ID</div><div class="g-value">#${a.id}</div></div>
+      </div>
+      <div class="hero-actions">
+        <a href="${a.mapsLink}" target="_blank" rel="noopener" class="maps-link">Open location in Maps</a>
+        <div class="audio-inline">${a.audioUrl ? `<audio controls src="${a.audioUrl}"></audio>` : ''}</div>
+      </div>
+    `;
+    if (isEnded) {
+      heroCard.classList.remove('active');
+      statStatus.textContent = 'Clear';
+    } else {
+      statStatus.textContent = isTracking ? 'TRACKING' : 'ACTIVE';
+    }
+  }
+
+  function renderLog() {
+    if (alerts.length === 0) {
+      logList.innerHTML = '<div class="empty-state">No incidents recorded yet.</div>';
+      return;
+    }
+    logList.innerHTML = alerts.map(a => `
+      <div class="log-row">
+        <div class="log-id">#${a.id}</div>
+        <div class="log-mid">
+          <div class="log-coords">${Number(a.lat).toFixed(4)}, ${Number(a.lng).toFixed(4)}</div>
+          <div class="log-time">${new Date(a.time).toLocaleString()}</div>
+        </div>
+        <a href="${a.mapsLink}" target="_blank" rel="noopener" class="log-link">View →</a>
+      </div>
+    `).join('');
+  }
+
+  // ---- brand-new incident: first press on the device ----
+  socket.on('sos-alert', (a) => {
+    alerts.unshift(a);
+    statTotal.textContent = alerts.length;
+    renderHero(a);
+    renderLog();
+  });
+
+  // ---- live GPS ping every 15s: update the SAME incident, don't log a new row ----
+  socket.on('sos-update', (a) => {
+    const idx = alerts.findIndex(x => x.id === a.id);
+    if (idx !== -1) alerts[idx] = a; else alerts.unshift(a);
+    if (alerts[0] && alerts[0].id === a.id) renderHero(a);
+    renderLog();
+  });
+
+  // ---- second press on the device: tracking stopped ----
+  socket.on('sos-ended', (a) => {
+    const idx = alerts.findIndex(x => x.id === a.id);
+    if (idx !== -1) alerts[idx] = a;
+    if (alerts[0] && alerts[0].id === a.id) renderHero(a);
+    renderLog();
+  });
+
+  socket.on('audio-ready', (data) => {
+    const idx = alerts.findIndex(x => x.id === data.id);
+    if (idx !== -1) alerts[idx].audioUrl = data.audioUrl;
+    if (alerts[0]) renderHero(alerts[0]);
+  });
+
+  // load existing log on page open
+  fetch('/api/alerts').then(r => r.json()).then(data => {
+    alerts = data;
+    statTotal.textContent = alerts.length;
+    if (alerts[0]) renderHero(alerts[0]);
+    renderLog();
+  });
+</script>
+
+</body>
+</html>

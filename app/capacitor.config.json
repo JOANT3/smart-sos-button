@@ -1,0 +1,15 @@
+﻿{
+  "appId": "com.sentinel360.app",
+  "appName": "Sentinel 360",
+  "webDir": "www",
+  "server": {
+    "url": "https://YOUR-SERVER-DOMAIN.example.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "YOUR-SERVER-DOMAIN.example.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
